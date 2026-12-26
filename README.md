@@ -61,6 +61,7 @@
 - 타일을 누르면 그 구의 평균 매매가·평당·1년/4주/1주 변동률과 보관함 매물 목록(누르면 상세 카드)이 아래에 펼쳐집니다.
 - 데이터 `src/data.js`의 `SEOUL_GU_HEAT`(배치·시세) · `GU_CAT` · `GU_BY_RECIPE` / 그리기 `src/ui.js`의 `heat*` · 스타일 `src/style.css`의 `.heat* · .hgu · .hd*`.
 - 위치가 공개되지 않은 리모델링 사례 5건은 격자에서 제외(격자 반영 90건 = 구옥 84 + 급매 6, 보관함 95건). 2026.12.21 조사 25개 구 전부 공표값 확인(미집계 없음).
+- 타이포: 히트맵(`.heatWrap`)은 **Pretendard** 600(SemiBold 라벨)·800(ExtraBold 숫자·제목) 두 굵기 + `font-variant-numeric: tabular-nums` + `-0.03em` 타이트 트래킹. PNG 내보내기는 `document.fonts.load('600/800 … Pretendard')` → `document.fonts.ready` 뒤에 캔버스에 그립니다(`heatEnsureFont`, 최대 6초 안전장치).
 - **🖼️ 이미지 저장 (PNG)** 버튼(사이드 카드·시트 공통): 외부 라이브러리 없이 순수 Canvas 2D로 2× 해상도(2400px 폭) 포스터 PNG를 그려 내려받습니다 — 제목·부제·현재 모드 배지·25개 구 타일(색·숫자·%·핵심 관심권 테두리·★)·5단계 범례·3줄 요약·출처·워터마크 `Made by 로켓 오피스`. 파일명 `seoul-25gu-heatmap-count.png` / `seoul-25gu-heatmap-price.png`. 이미지·CDN을 쓰지 않고 글자·도형만 그려 캔버스 오염(CORS taint)이 없고, 개인정보도 없습니다.
 
 ## 공간 컨셉 (3D)
@@ -74,7 +75,7 @@
 
 ## 기술 구조
 
-- 순수 정적 웹앱 (Canvas 2D isometric, 외부 스크립트·CDN 없음) · GitHub Pages 배포
+- 순수 정적 웹앱 (Canvas 2D isometric, 외부 JS·CSS 라이브러리 없음) · GitHub Pages 배포 · 히트맵 타이포 전용 **Pretendard** 웹폰트(jsDelivr `pretendard@1.3.9` CSS를 `src/ui.js`가 런타임에 `<link>`로 주입 — `index.html`에는 외부 href 없음, CDN 실패 시 시스템 폰트로 자동 폴백)
 - 런타임(루트): `index.html · app.css · portraits.js · data.js · deals.js · state.js · voice.js · office.js · ui.js`
 - 소스: `src/` · 빌드/검증: `tools/build.py` → `tools/chk.py` → `tools/sim_test.py` → `tools/verify.py` → `tools/mobile_gesture_test.py`
 - 모바일: `position:fixed` + `100dvh` 고정 풀스크린(페이지 스크롤 없음, `window.scrollY` 항상 0) · 캔버스 `touch-action:none` 한 손가락 드래그로 플로어만 상하좌우 이동(대칭 클램프) · 두 손가락 핀치 확대 · 하단 탭바 고정(`--mnav-total` 실측 동기화) · 브리핑·결재함·투자안·보관함·라운지는 하단 탭/버튼으로 여는 바텀시트에서만 확인 · `tools/mobile_gesture_test.py` 헤드리스 제스처 검증
