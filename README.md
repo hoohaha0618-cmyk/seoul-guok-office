@@ -65,8 +65,23 @@
 - 타일을 누르면 그 구의 평균 매매가·평당·1년/4주/1주 변동률과 보관함 매물 목록(누르면 상세 카드)이 아래에 펼쳐집니다.
 - 데이터 `src/data.js`의 `SEOUL_GU_HEAT`(배치·시세) · `GU_CAT` · `GU_BY_RECIPE` / 그리기 `src/ui.js`의 `heat*` · 스타일 `src/style.css`의 `.heat* · .hgu · .hd*`.
 - 위치가 공개되지 않은 리모델링 사례 5건은 격자에서 제외(격자 반영 138건 = 구옥 132 + 급매 6, 보관함 143건). 2026.12.21 조사 25개 구 전부 공표값 확인(미집계 없음).
+- 💰 **금액 상한 필터 연동**: 보관함에서 설정한 금액 상한(기본 15억 미만)을 초과하는 매물은 히트맵 건수에서도 제외되고, 설명·출처 줄에 `설정 금액 15억 미만 기준`을 명시합니다(기본 15억 미만 → 격자 62건 · 전체 143건 → 격자 138건). 매매가 미확인 사례는 금액과 무관하게 포함하며, 시세·등락률 탭과 `SEOUL_GU_HEAT`·`GU_CAT`·`GU_BY_RECIPE` 데이터 구조는 그대로입니다.
 - 타이포: 히트맵(`.heatWrap`)은 **Pretendard** 600(SemiBold 라벨)·800(ExtraBold 숫자·제목) 두 굵기 + `font-variant-numeric: tabular-nums` + `-0.03em` 타이트 트래킹. PNG 내보내기는 `document.fonts.load('600/800 … Pretendard')` → `document.fonts.ready` 뒤에 캔버스에 그립니다(`heatEnsureFont`, 최대 6초 안전장치).
 - **🖼️ 이미지 저장 (PNG)** 버튼(사이드 카드·시트 공통): 외부 라이브러리 없이 순수 Canvas 2D로 2× 해상도(2400px 폭) 포스터 PNG를 그려 내려받습니다 — 제목·부제·현재 모드 배지·25개 구 타일(색·숫자·%·핵심 관심권 테두리·★)·5단계 범례·3줄 요약·출처·워터마크 `Made by 로켓 오피스`. 파일명 `seoul-25gu-heatmap-count.png` / `seoul-25gu-heatmap-price.png`. 이미지·CDN을 쓰지 않고 글자·도형만 그려 캔버스 오염(CORS taint)이 없고, 개인정보도 없습니다.
+
+## 💰 금액 상한 필터 (2027-01-01 추가)
+
+- **기본값 15억 미만**(`1,500,000,000`원, `매매가 < 상한`) — 매물·급매 보관함 상단 `#priceCap` 카드에서 **지역과 무관하게 금액만으로** 보관함 전체(구옥 + 아파트 급매)를 거릅니다.
+- **금액 직접 입력**: `input#pcInput`(`inputmode="numeric"`)에 숫자를 입력하면 **천단위 쉼표가 실시간 자동 포맷**(`1500000000` → `1,500,000,000`)되고 커서가 입력한 자리를 따라갑니다. 입력값 아래에 한글 환산(`15억 미만`, `16억 미만`, `20억 미만`, `12.5억 미만` 등)을 즉시 표시합니다.
+- **빠른 전환 버튼**: `10억 · 15억 · 16억 · 20억 · 25억 · 전체(제한 없음)` — 모바일에서 탭 한 번으로 전환. `전체`는 제한 해제(입력칸 비움).
+- **저장**: 선택값은 `localStorage` 키 `seoul_guok_price_cap_v1`(`{max, mode, at}`, `mode:'all'` = 제한 없음)에 저장되어 새로고침·매일 업데이트 뒤에도 유지됩니다.
+- **적용 범위**: 구분 탭 배지(`전체 / 🏚️ 구옥 / 🏢 아파트 급매`) · 지역·구분 필터(AND 결합) · 매물 카드(`💰 8억 7,000` 가격 배지, 초과 시 `설정 금액 초과`) · 실행 상태 현황 · 히트맵 건수까지 즉시 반영. 요약 줄은 `15억 미만 67 / 143건 표시 · 구옥 48건 + 매매가 미확인 19건 + 아파트 급매 0건` 형식.
+- **지역 필터 기본값은 `전체 (지역 무관)`** — 금액을 바꾸면 지역 선택이 자동으로 `전체`로 초기화되고, 그 뒤 지역 칩(마포·성수·성동·중구·용산·리모델링 영상·블로그)으로 좁힐 수 있습니다.
+- **매매가 미확인 19건**(리모델링 영상·블로그 사례, 시세·정비구역 자료)은 금액 상한과 무관하게 `매매가 미확인` 배지로 함께 표시합니다.
+- **오늘의 A·B·C 투자안**(결재함·오늘의 제안): 상단에 `💰 내 금액 상한` 줄, 카드에 `💰 … 이내` 또는 `⚠️ 설정 금액 초과` 배지를 띄웁니다. 카드 자체는 숨기지 않습니다.
+- **데이터**: 현재 보관함은 서울 기준 구옥 137건 + 아파트 급매 6건 = 143건이며 전국 매물은 추후 업데이트에서 추가됩니다(안내 문구에 그대로 표기). 가격은 `metric`의 `매매 …억` / `급매가 …억` / A·B·C `priceRows` 매매가에서 런타임에 읽습니다(`TVS.recipePrice · aptPrice · planPrice`).
+- **기본값 건수**(지역 무관 · 매매가 미확인 포함): 15억 미만 **67 / 143**(구옥 48 + 미확인 19 + 급매 0) · 16억 미만 **82 / 143**(63 + 19 + 0) · 20억 미만 **111 / 143**(91 + 19 + 1) · 전체 **143 / 143**(구옥 137 + 급매 6).
+- 코드: `src/state.js`(`priceCapGet · priceCapSet · priceCapText · parseKrw · recipePrice · aptPrice · planPrice`), `src/ui.js`(`priceCapCardHtml · paintRecipesParts · onCapInput · setPriceCapFromUi · capRuleBarHtml · priceBadgeHtml`), `src/style.css`(`.priceCap · .pcBtn · .prBadge · .pcEmpty · .capBar`).
 
 ## 공간 컨셉 (3D)
 
@@ -83,4 +98,4 @@
 - 런타임(루트): `index.html · app.css · portraits.js · recipes.js · recipes2.js · recipes3.js · recipes4.js · data.js · deals.js · state.js · voice.js · office.js · ui.js` (보관함이 늘어 12/29 recipes2/recipes3, 1/1 recipes4로 분할 — 파일당 150KB 제한 유지)
 - 소스: `src/` · 빌드/검증: `tools/build.py` → `tools/chk.py` → `tools/sim_test.py` → `tools/verify.py` → `tools/mobile_gesture_test.py`
 - 모바일: `position:fixed` + `100dvh` 고정 풀스크린(페이지 스크롤 없음, `window.scrollY` 항상 0) · 캔버스 `touch-action:none` 한 손가락 드래그로 플로어만 상하좌우 이동(대칭 클램프) · 두 손가락 핀치 확대 · 하단 탭바 고정(`--mnav-total` 실측 동기화) · 브리핑·결재함·투자안·보관함·라운지는 하단 탭/버튼으로 여는 바텀시트에서만 확인 · `tools/mobile_gesture_test.py` 헤드리스 제스처 검증
-- 결재 기록은 브라우저 localStorage(`seoul_guok_v1`), 실행 상태·메모는 `seoul_guok_track_v1`에만 저장됩니다. 개인정보 없음(공개 저장소).
+- 결재 기록은 브라우저 localStorage(`seoul_guok_v1`), 실행 상태·메모는 `seoul_guok_track_v1`, 금액 상한 필터는 `seoul_guok_price_cap_v1`에만 저장됩니다. 개인정보 없음(공개 저장소).
